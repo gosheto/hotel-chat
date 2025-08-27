@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 🎯 Таблицата с оферти (products) и вариации (product_variation)
+model Post {
+  ID          BigInt    @id @default(autoincrement())
+  post_title  String?
+  post_type   String
+  post_status String?
+  post_name   String?
+  post_parent BigInt?
+  post_date   DateTime?
+  guid        String?
+  postmeta    PostMeta[]
+  termRels    TermRelationship[]
+
+  @@map("wp_posts") // Посочи реалното име на таблицата
+}
+
+// 🎯 Метаданни за офертите и вариациите
+model PostMeta {
+  meta_id    BigInt @id @default(autoincrement())
+  post_id    BigInt
+  meta_key   String?
+  meta_value String?
+
+  post Post @relation(fields: [post_id], references: [ID], onDelete: Cascade)
+
+  @@map("wp_postmeta") // Реалното име на таблицата
+}
+
+// 🎯 Хотелите (vendors) и другите таксономии
+model Term {
+  term_id    BigInt @id @default(autoincrement())
+  name       String
+  slug       String
+  taxonomy   TermTaxonomy[]
+
+  @@map("wp_terms") // Реалното име на таблицата
+}
+
+// 🎯 Вид на таксономията (пример: vendor, room, diner)
+model TermTaxonomy {
+  term_taxonomy_id BigInt @id @default(autoincrement())
+  term_id          BigInt
+  taxonomy         String
+  description      String?
+  parent           BigInt?
+  count            BigInt?
+
+  term        Term @relation(fields: [term_id], references: [term_id], onDelete: Cascade)
+  termRels    TermRelationship[]
+
+  @@map("wp_term_taxonomy") // Реалното име на таблицата
+}
+
+// 🎯 Връзката между оферти (posts) и таксономии (напр. офертата принадлежи на хотел/vendor)
+model TermRelationship {
+  object_id        BigInt
+  term_taxonomy_id BigInt
+
+  post Post @relation(fields: [object_id], references: [ID], onDelete: Cascade)
+  taxonomy TermTaxonomy @relation(fields: [term_taxonomy_id], references: [term_taxonomy_id], onDelete: Cascade)
+
+  @@id([object_id, term_taxonomy_id])
+  @@map("wp_term_relationships") // Реалното име на таблицата
+}
