@@ -1,3 +1,4 @@
+import { safeJSON } from './../../../node_modules/openai/src/internal/utils/values';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // app/api/chat/route.ts
 import { PrismaClient } from "@prisma/client";
@@ -56,11 +57,19 @@ export async function POST(req: NextRequest) {
     // 1. Намираме оферти (products) за дадена локация
     console.log('Searching for offers...');
     
-    const offers = await prisma.post.findMany({
-      where: {
-        post_type: "product",
-        post_status: "publish",
-
+   const offers = await prisma.post.findMany({
+  where: {
+    post_type: "product",
+    post_status: "publish",
+    OR: [
+      {
+        postmeta: {
+          some: {
+            meta_value: { contains: location },
+          },
+        },
+      },
+      {
         termRels: {
           some: {
             taxonomy: {
@@ -71,13 +80,15 @@ export async function POST(req: NextRequest) {
             },
           },
         },
-    
       },
-      include: {
-        postmeta: true,
-      },
-      take: 10, // Ограничаваме за тест
-    });
+    ],
+  },
+  include: {
+    postmeta: true,
+  },
+  // take: 10,
+});
+
 
     console.log(`Found ${offers.length} offers`);
 
@@ -96,13 +107,14 @@ export async function POST(req: NextRequest) {
         // Валидност - опростена версия
         const validFrom = offerMeta["validfrom"] || offerMeta["_sale_price_dates_from"];
         const validTo = offerMeta["validto"] || offerMeta["_sale_price_dates_to"];
-        
+        console.log(validFrom);
         let validFromDate: Date | null = null;
         let validToDate: Date | null = null;
         
         if (validFrom) {
           try {
-            validFromDate = new Date(Number(validFrom) * 1000);
+            validFromDate = new Date(validFrom);
+            //validFromDate = new Date(Number(validFrom) * 1000);
           } catch (e) {
             console.warn('Invalid validFrom date:', validFrom);
           }
@@ -110,7 +122,8 @@ export async function POST(req: NextRequest) {
         
         if (validTo) {
           try {
-            validToDate = new Date(Number(validTo) * 1000);
+            validToDate = new Date(validTo);
+            //validToDate = new Date(Number(validTo) * 1000);
           } catch (e) {
             console.warn('Invalid validTo date:', validTo);
           }
@@ -189,6 +202,7 @@ export async function POST(req: NextRequest) {
           const roomType = vMeta["attribute_pa_room"] || vMeta["pa_room"] || "Стая";
           const diner = vMeta["attribute_pa_diner"] || vMeta["pa_diner"] || "без изхранване";
 
+          if(diner != "_divider")
           variationsFormatted.push(
             `- ${roomType} със ${diner}: ${price ?? "N/A"} лв/вечер (за ${capacity || "?"} души)`
           );

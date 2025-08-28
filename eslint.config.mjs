@@ -22,4 +22,9 @@ const eslintConfig = [
   },
 ];
 
-export default eslintConfig;
+
+export default eslintConfig({
+  rules: {
+    "@typescript-eslint/no-explicit-any": "allow"
+  }
+});

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import ChatResults from "./ChatResults";
+import { parseUserQueryAI } from "../lib/parseUserQueryAI";
 
 type Message = {
   sender: "user" | "bot";
@@ -30,16 +31,20 @@ export default function ChatUI() {
     const userMsg: Message = { sender: "user", text: input };
     setMessages((prev) => [...prev, userMsg]);
 
+    // 1. Парсваме с AI
+        const { city, check_in, check_out, adults, children } =
+          await parseUserQueryAI(input);
+
     // Изпращаме заявка към API-то
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        location: input, // за демо приемаме, че потребителят пише локацията
-        checkIn: "2025-08-22",
-        checkOut: "2025-08-29",
-        adults: 2,
-        children: [9, 12],
+        location: city, 
+        checkIn: check_in,
+        checkOut: check_out,
+        adults: adults,
+        children: children,
       }),
     });
 

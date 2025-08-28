@@ -52,13 +52,13 @@ const ChatResults: React.FC<ChatResultsProps> = ({ offers }) => {
 
           {/* Текстова част */}
           <div className="flex flex-col p-4 md:w-2/3">
-            <h2 className="text-xl font-bold text-gray-800">{offer.title}</h2>
-            <p className="text-gray-600 mb-2">📍 {offer.location}</p>
+            <h4 className="leading-5 font-bold text-gray-800">{offer.title}</h4>
+            <p className="text-gray-600 mb-1">📍 {offer.location}</p>
             <p className="text-sm text-gray-500">
               Валидност: {offer.validFrom} → {offer.validTo}
             </p>
 
-            <ul className="mt-3 text-gray-700 list-disc list-inside">
+            <ul className="mt-3 text-gray-600 list-disc list-inside text-sm leading-5">
               {offer.variations.map((v, i) => (
                 <li key={i}>{v}</li>
               ))}
